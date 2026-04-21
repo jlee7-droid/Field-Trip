@@ -1,0 +1,86 @@
+// =========================
+
+<h2>Trips</h2>
+<div id="tripList"></div>
+
+<script>
+const API = 'http://localhost:3000';
+
+async function createTrip() {
+  const res = await fetch(API + '/createTrip', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      destination: document.getElementById('destination').value,
+      date: document.getElementById('date').value,
+      students: document.getElementById('students').value
+    })
+  });
+  loadTrips();
+}
+
+async function loadTrips() {
+  const res = await fetch(API + '/trips');
+  const trips = await res.json();
+  const container = document.getElementById('tripList');
+  container.innerHTML = '';
+
+  trips.forEach(trip => {
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <p><b>${trip.destination}</b> (${trip.date})</p>
+      <p>Students: ${trip.students}</p>
+      <p>Approved: ${trip.approved}</p>
+      <button onclick="approve(${trip.id})">Approve</button>
+      <button onclick="sign(${trip.id})">Sign Permission</button>
+      <button onclick="checklist(${trip.id})">View Checklist</button>
+      <hr>
+    `;
+    container.appendChild(div);
+  });
+}
+
+async function approve(id) {
+  await fetch(API + '/approveTrip/' + id, {method: 'POST'});
+  loadTrips();
+}
+
+async function sign(id) {
+  const name = prompt("Enter parent name:");
+  await fetch(API + '/sign/' + id, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name})
+  });
+  loadTrips();
+}
+
+async function checklist(id) {
+  const res = await fetch(API + '/checklist/' + id);
+  const items = await res.json();
+  alert(items.join('\n'));
+}
+
+loadTrips();
+</script>
+
+</body>
+</html>
+*/
+
+
+// ----- OPTIONAL: AUTO-GENERATED PERMISSION SLIP TEXT -----
+function generatePermissionSlip(trip) {
+  return `
+  FIELD TRIP PERMISSION SLIP
+
+  Destination: ${trip.destination}
+  Date: ${trip.date}
+  Students: ${trip.students}
+
+  I give permission for my child to attend this trip.
+
+  Parent Name: ____________
+  Signature: ____________
+  `;
+}
